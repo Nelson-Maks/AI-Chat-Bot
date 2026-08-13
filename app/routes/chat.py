@@ -1,3 +1,4 @@
+from backend.app.schemas import conversation
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
@@ -64,11 +65,19 @@ def chat(
         content=ai_response
     )
 
-    db.add(user_message)
-    db.add(ai_message)
-    db.commit()
+    try:
+        db.add(user_message)
+        db.add(ai_message)
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        raise HTTPException(
+        status_code=500,
+        detail="Failed to save message."
+    )
 
     return {
-        "conversation_id": conversation.id,
-        "response": ai_response
+    "conversation_id": conversation.id,
+    "response": ai_response
     }

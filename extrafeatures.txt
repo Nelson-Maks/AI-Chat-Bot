@@ -36,3 +36,33 @@ DELETE /conversations/{conversation_id}
       NO            YES
       ↓              ↓
      404          Delete conversation
+
+13/8/26
+Phase 1 — Core AI 🔥
+
+Proper authenticated chat endpoint
+Conversation context/history
+AI response persistence
+New conversation automatically created when appropriate
+Better error handling
+
+Phase 2 — Product features
+6. Conversation titles generated automatically
+7. Rename/delete (already done ✅)
+8. User profile/settings
+9. Streaming AI responses
+10. Conversation search
+
+Phase 3 — SaaS architecture
+11. Usage tracking
+12. Rate limits
+13. Free vs paid plans
+14. Stripe subscriptions
+15. API/security hardening
+
+Phase 4 — Frontend
+16. React/Next.js chat UI
+17. Authentication
+18. Sidebar with conversations
+19. Streaming chat interface
+20. Deploy frontend + backend
