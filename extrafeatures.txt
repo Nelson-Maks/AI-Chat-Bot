@@ -1,0 +1,38 @@
+🗑️ Trash Bin
+♻️ Restore Conversation
+📅 Auto-delete after 30 days
+⭐ Pin conversations
+📁 Conversation folders
+🔍 Search conversations
+
+Google Auth
+
+
+10/8/26
+AUTHENTICATION
+├── Register ✅
+├── Login ✅
+└── JWT protection ✅
+
+CONVERSATIONS
+├── Create ✅
+├── List ✅
+├── View messages ✅
+├── Rename (PATCH) ✅
+└── Delete + messages ✅
+
+AI
+├── Groq integration ✅
+├── Conversation history ✅
+└── Persistent messages in PostgreSQL ✅
+
+Delete architecture
+DELETE /conversations/{conversation_id}
+             ↓
+       Find conversation
+             ↓
+    Does it belong to user?
+        ↙          ↘
+      NO            YES
+      ↓              ↓
+     404          Delete conversation
