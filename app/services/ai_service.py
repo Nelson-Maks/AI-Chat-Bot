@@ -17,3 +17,26 @@ def ask_ai(messages: list):
     )
 
     return response.choices[0].message.content
+
+def generate_title(content: str):
+    response = client.chat.completions.create(
+        model = "llama-3.3-70b-versatile",
+        messages = [
+            {
+                "role": "system",
+                "content": (
+                    "Generate a short title for this conversation. "
+                    "The title must be 3 to 6 words. "
+                    "Output ONLY the title. "
+                    "Do not explain your answer. "
+                    "Do not use quotation marks. "
+                    "Do not write a sentence."
+                )
+            },
+            {
+                "role": "user",
+                "content": content
+            }
+        ]
+    )
+    return response.choices[0].message.content.strip()
