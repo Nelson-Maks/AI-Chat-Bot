@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.database.database import get_db
@@ -7,7 +8,7 @@ from app.models.user import User
 from app.models.conversation import Conversation
 from app.models.message import Message
 from app.schemas.message import MessageCreate
-from app.services.ai_service import ask_ai, generate_title
+from app.services.ai_service import stream_ai, generate_title
 
 
 router = APIRouter(
@@ -15,6 +16,26 @@ router = APIRouter(
     tags=["Chat"]
 )
 
+def generate_response(messages, conversation, db):
+    full_response = ""
+
+    try:
+        for chunk in stream_ai(messages):
+            full_response += chunk
+            yield chunk
+
+        ai_message = Message(
+            conversation_id=conversation.id,
+            role="assistant",
+            content=full_response
+        )
+
+        db.add(ai_message)
+        db.commit()
+
+    except Exception:
+        db.rollback()
+        yield "Sorry, I was unable to generate a response."
 
 @router.post("/")
 def chat(
@@ -22,34 +43,17 @@ def chat(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
+    conversation = db.query(Conversation).filter(
+        Conversation.id == message.conversation_id,
+        Conversation.user_id == current_user.id
+    ).first()
 
-    # Find existing conversation
-    if message.conversation_id:
-        conversation = db.query(Conversation).filter(
-            Conversation.id == message.conversation_id,
-            Conversation.user_id == current_user.id
-        ).first()
-
-        if not conversation:
-            raise HTTPException(
-                status_code=404,
-                detail="Conversation not found."
-            )
-
-    # Create new conversation
-    else:
-        title = generate_title(message.content)
-
-        conversation = Conversation(
-            title=title,
-            user_id=current_user.id
+    if not conversation:
+        raise HTTPException(
+            status_code=404,
+            detail="Conversation not found."
         )
 
-        db.add(conversation)
-        db.commit()
-        db.refresh(conversation)
-
-    # Get previous messages
     previous_messages = db.query(Message).filter(
         Message.conversation_id == conversation.id
     ).order_by(Message.created_at).all()
@@ -62,39 +66,19 @@ def chat(
             "content": msg.content
         })
 
-    # Add current user message to AI context
     messages.append({
         "role": "user",
         "content": message.content
     })
 
-    # Ask AI
-    try:
-        ai_response = ask_ai(messages)
-
-    except Exception:
-        raise HTTPException(
-            status_code=500,
-            detail="Unable to generate a response. Please try again."
-        )
-
-    # Create database messages
     user_message = Message(
         conversation_id=conversation.id,
         role="user",
         content=message.content
     )
 
-    ai_message = Message(
-        conversation_id=conversation.id,
-        role="assistant",
-        content=ai_response
-    )
-
-    # Save messages
     try:
         db.add(user_message)
-        db.add(ai_message)
         db.commit()
 
     except Exception:
@@ -104,7 +88,11 @@ def chat(
             detail="Failed to save message."
         )
 
-    return {
-        "conversation_id": conversation.id,
-        "response": ai_response
-    }
+    return StreamingResponse(
+        generate_response(
+            messages,
+            conversation,
+            db
+        ),
+        media_type="text/plain"
+    )

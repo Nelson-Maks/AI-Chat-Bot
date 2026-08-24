@@ -45,6 +45,21 @@ def get_conversations(
 
     return conversations
 
+@router.get("/search")
+def search_conversations(
+    q: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    conversations = db.query(Conversation).filter(
+        Conversation.user_id == current_user.id,
+        Conversation.title.ilike(f"%{q}%")
+    ).order_by(
+        Conversation.created_at.desc()
+    ).all()
+
+    return conversations
+
 @router.get("/{conversation_id}/messages")
 def get_conversation_messages(
     conversation_id: int,
@@ -69,6 +84,8 @@ def get_conversation_messages(
     ).all()
 
     return messages
+
+
 
 @router.delete("/{conversation_id}")
 def delete_conversation(

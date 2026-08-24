@@ -47,11 +47,11 @@ Phase 1 — Core AI 🔥
 ✅ Basic error handling
 
 Phase 2 — Product features
-6. Conversation titles generated automatically
+6. Conversation titles generated automatically✅ 
 7. Rename/delete (already done ✅)
-8. User profile/settings
-9. Streaming AI responses
-10. Conversation search
+8. User profile/settings ✅
+9. Streaming AI responses ✅
+10. Conversation search ✅
 
 Phase 3 — SaaS architecture
 11. Usage tracking
