@@ -54,8 +54,8 @@ Phase 2 — Product features
 10. Conversation search ✅
 
 Phase 3 — SaaS architecture
-11. Usage tracking
-12. Rate limits
+11. Usage tracking ✅
+12. Rate limits ✅
 13. Free vs paid plans
 14. Stripe subscriptions
 15. API/security hardening

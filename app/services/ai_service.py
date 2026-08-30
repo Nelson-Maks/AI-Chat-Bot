@@ -12,7 +12,7 @@ client = Groq(
 
 def ask_ai(messages: list):
     response = client.chat.completions.create(
-        model="openai/gpt-oss-20b",
+        model="openai/gpt-oss-120b",
         messages=messages
     )
 
@@ -20,7 +20,7 @@ def ask_ai(messages: list):
 
 def stream_ai(messages: list):
     response = client.chat.completions.create(
-        model="openai/gpt-oss-20b",
+        model="openai/gpt-oss-120b",
         messages=messages,
         stream=True
     )
@@ -33,7 +33,7 @@ def stream_ai(messages: list):
 
 def generate_title(content: str):
     response = client.chat.completions.create(
-        model = "openai/gpt-oss-20b",
+        model = "openai/gpt-oss-120b",
         messages = [
             {
                 "role": "system",

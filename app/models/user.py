@@ -16,8 +16,20 @@ class User(Base):
 
     password = Column(String, nullable=False)
 
+    plan = Column(
+        String,
+        nullable=False,
+        default="free"
+    )
+
     conversations = relationship(
         "Conversation",
+        back_populates="user",
+        cascade="all, delete"
+    )
+
+    usage = relationship(
+        "Usage",
         back_populates="user",
         cascade="all, delete"
     )
